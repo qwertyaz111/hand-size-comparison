@@ -31,7 +31,7 @@
             display: flex; 
             flex-direction: column; 
             align-items: center; 
-            transition: z-index 0.3s; 
+            transition: z-index 0.3s, left 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
         }
 
         .hand-svg-container { 
@@ -42,31 +42,119 @@
 
         .hand-svg-container svg { display: block; }
 
+        /* 目盛り：手首を0cmとして横線を引く。--cmと--zeroはupdate()でズームに合わせて更新 */
+        .display-area { --cm: 12.5px; --zero: 40px; }
+        .ruler {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: var(--zero);
+            height: calc(100% - var(--zero));
+            border-bottom: 2px solid #e8a04c;
+            background-image:
+                repeating-linear-gradient(to top, transparent 0, transparent calc(5 * var(--cm) - 1px), #d9c7a8 calc(5 * var(--cm) - 1px), #d9c7a8 calc(5 * var(--cm))),
+                repeating-linear-gradient(to top, transparent 0, transparent calc(var(--cm) - 1px), #ead9bd calc(var(--cm) - 1px), #ead9bd var(--cm)),
+                repeating-linear-gradient(to top, rgba(253, 246, 227, 0.7) 0, rgba(253, 246, 227, 0.7) calc(5 * var(--cm)), transparent calc(5 * var(--cm)), transparent calc(10 * var(--cm)));
+            pointer-events: none;
+        }
+        /* 0cmより下も線だけ続けて、上下に途切れない感じにする */
+        .ruler::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            height: var(--zero);
+            background-image:
+                repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--cm) - 1px), #ead9bd calc(var(--cm) - 1px), #ead9bd var(--cm));
+        }
+        .ruler span {
+            position: absolute;
+            left: 8px;
+            transform: translateY(50%);
+            font-size: 11px;
+            color: #a08c6a;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 0 5px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .ruler-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 30;
+            padding: 5px 12px;
+            border: 1px solid #d9c7a8;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #8a7550;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .ruler-toggle:hover { background: #fff; }
+        .layout-toggle { left: 10px; right: auto; }
+        .swap-toggle { left: 50%; right: auto; transform: translateX(-50%); }
+        .ruler-toggle:disabled { background: rgba(238, 238, 238, 0.9); color: #aaa; border-color: #ddd; cursor: default; }
+
         .label-tag { 
             position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            transform-origin: bottom center;
             bottom: 0;
             font-size: 14px; 
             font-weight: bold; 
             white-space: nowrap; 
+            box-sizing: border-box;
+            max-width: 165px;
+            overflow: hidden;
+            text-overflow: ellipsis;
             background: rgba(255,255,255,0.9); 
             padding: 4px 12px; 
             border-radius: 20px; 
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
-            z-index: 10; 
-            transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border: 2px solid #ccc; 
+            z-index: 20; 
+            transition: bottom 0.5s cubic-bezier(0.4, 0, 0.2, 1), left 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
         }
 
+        .leader { position: absolute; z-index: 15; pointer-events: none; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .leader-v { transform: translateX(-50%); }
+        .leader-v::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: calc(var(--dot, 9px) / -2);
+            width: var(--dot, 9px);
+            height: var(--dot, 9px);
+            border-radius: 50%;
+            background: inherit;
+            transform: translateX(-50%);
+        }
+        .leader-d { transform-origin: 0 50%; }
+        #leaderVA, #leaderDA { background: #f0a35e; }
+        #leaderVB, #leaderDB { background: #5b9bd5; }
+
+        #labelA { border-color: #f0a35e; }
+        #labelB { border-color: #5b9bd5; }
+
         .controls { display: flex; flex-direction: column; gap: 12px; }
-        .input-group { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 15px; border-radius: 12px; }
-        .group-a { background: #fff0e0; border: 1px solid #ffe0c0; }
-        .group-b { background: #e0f0ff; border: 1px solid #c0e0ff; }
-        
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
-        .num-input { width: 65px; }
-        .hint { font-size: 10px; color: #888; display: block; margin-bottom: 2px; }
-        .color-picker { width: 35px; height: 35px; border: none; background: none; cursor: pointer; padding: 0; }
-        .btn-front { padding: 6px 12px; cursor: pointer; border-radius: 20px; border: 1px solid #999; background: #fff; font-size: 12px; font-weight: bold; }
+        .input-group { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; text-align: left; }
+        .group-a { background: #fff5f0; border: 1px solid #ffe0d0; }
+        .group-b { background: #f0f7ff; border: 1px solid #d0e7ff; }
+        .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+        .section-header strong { font-size: 15px; color: #444; }
+        .input-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
+        .input-item { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+        .hint { font-size: 10px; color: #999; margin-bottom: 2px; font-weight: bold; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; color: #333; width: 100%; box-sizing: border-box; }
+        .color-picker { width: 100%; height: 38px; border: 2px solid #999; border-radius: 4px; cursor: pointer; padding: 0; background: none; appearance: none; -webkit-appearance: none; }
+        .btn-front { align-self: flex-start; padding: 6px 12px; cursor: pointer; border-radius: 20px; border: 1px solid #999; background: #fff; font-size: 12px; font-weight: bold; }
         .btn-front:hover { background: #f0f0f0; }
+        .btn-front:disabled { background: #eee; color: #999; border-color: #ccc; cursor: default; }
 
         .share-area { margin-top: 20px; border-top: 1px dashed #ccc; padding-top: 20px; }
         .btn-share { background: #000; color: #fff; border: none; padding: 10px 24px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 14px; margin-bottom: 20px;}
@@ -110,36 +198,75 @@
 
     <div class="controls">
         <div class="input-group group-a">
-            <strong>A</strong>
-            <input type="text" id="nameInputA" placeholder="名前A" oninput="update()">
-            <select id="genderA" onchange="calcFromHeight('A')">
-                <option value="male">男</option>
-                <option value="female">女</option>
-            </select>
-            <div><span class="hint">身長(cm)</span><input type="number" id="heightA" class="num-input" value="171.5" oninput="calcFromHeight('A')"></div>
-            <div style="border-left: 1px solid #ccc; padding-left: 8px;"><span class="hint">手首〜中指先(cm)※優先</span><input type="number" id="handA" class="num-input" value="18.5" step="0.1" oninput="calcFromHand('A')"></div>
-            <input type="color" id="colorA" class="color-picker" value="#ffcc99" oninput="update()">
-            <button class="btn-front" onclick="bringToFront('A')">前面へ</button>
+            <div class="section-header"><strong>A</strong></div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameInputA" placeholder="名前A" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="calcFromHeight('A')"><option value="male">男</option><option value="female">女</option></select></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">手</span><select id="sideA" onchange="update()"><option value="right">右手</option><option value="left">左手</option></select></div>
+            </div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="171.5" step="0.1" oninput="calcFromHeight('A')"></div>
+                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handA" value="18.5" step="0.1" oninput="calcFromHand('A')"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">色</span><input type="color" id="colorA" class="color-picker" value="#ffcc99" oninput="update()"></div>
+            </div>
+            <button class="btn-front" id="frontBtnA" onclick="bringToFront('A')">手前に表示</button>
         </div>
 
         <div class="input-group group-b">
-            <strong>B</strong>
-            <input type="text" id="nameInputB" placeholder="名前B" oninput="update()">
-            <select id="genderB" onchange="calcFromHeight('B')">
-                <option value="male">男</option>
-                <option value="female" selected>女</option>
-            </select>
-            <div><span class="hint">身長(cm)</span><input type="number" id="heightB" class="num-input" value="158.0" oninput="calcFromHeight('B')"></div>
-            <div style="border-left: 1px solid #ccc; padding-left: 8px;"><span class="hint">手首〜中指先(cm)※優先</span><input type="number" id="handB" class="num-input" value="16.6" step="0.1" oninput="calcFromHand('B')"></div>
-            <input type="color" id="colorB" class="color-picker" value="#ffad60" oninput="update()">
-            <button class="btn-front" onclick="bringToFront('B')">前面へ</button>
+            <div class="section-header"><strong>B</strong></div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">名前</span><input type="text" id="nameInputB" placeholder="名前B" oninput="update()"></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="calcFromHeight('B')"><option value="male">男</option><option value="female" selected>女</option></select></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">手</span><select id="sideB" onchange="update()"><option value="right">右手</option><option value="left">左手</option></select></div>
+            </div>
+            <div class="input-row">
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="158.0" step="0.1" oninput="calcFromHeight('B')"></div>
+                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handB" value="16.6" step="0.1" oninput="calcFromHand('B')"></div>
+                <div class="input-item" style="flex: 0.35;"><span class="hint">色</span><input type="color" id="colorB" class="color-picker" value="#ffad60" oninput="update()"></div>
+            </div>
+            <button class="btn-front" id="frontBtnB" onclick="bringToFront('B')">手前に表示</button>
         </div>
     </div>
     
     <div class="display-area">
+            <div class="ruler" id="ruler" aria-hidden="true">
+                <span style="bottom: calc(0 * var(--cm));">0cm</span>
+                <span style="bottom: calc(2 * var(--cm));">2cm</span>
+                <span style="bottom: calc(4 * var(--cm));">4cm</span>
+                <span style="bottom: calc(6 * var(--cm));">6cm</span>
+                <span style="bottom: calc(8 * var(--cm));">8cm</span>
+                <span style="bottom: calc(10 * var(--cm));">10cm</span>
+                <span style="bottom: calc(12 * var(--cm));">12cm</span>
+                <span style="bottom: calc(14 * var(--cm));">14cm</span>
+                <span style="bottom: calc(16 * var(--cm));">16cm</span>
+                <span style="bottom: calc(18 * var(--cm));">18cm</span>
+                <span style="bottom: calc(20 * var(--cm));">20cm</span>
+                <span style="bottom: calc(22 * var(--cm));">22cm</span>
+                <span style="bottom: calc(24 * var(--cm));">24cm</span>
+                <span style="bottom: calc(26 * var(--cm));">26cm</span>
+                <span style="bottom: calc(28 * var(--cm));">28cm</span>
+                <span style="bottom: calc(30 * var(--cm));">30cm</span>
+                <span style="bottom: calc(32 * var(--cm));">32cm</span>
+                <span style="bottom: calc(34 * var(--cm));">34cm</span>
+                <span style="bottom: calc(36 * var(--cm));">36cm</span>
+                <span style="bottom: calc(38 * var(--cm));">38cm</span>
+                <span style="bottom: calc(40 * var(--cm));">40cm</span>
+                <span style="bottom: calc(42 * var(--cm));">42cm</span>
+                <span style="bottom: calc(44 * var(--cm));">44cm</span>
+                <span style="bottom: calc(46 * var(--cm));">46cm</span>
+                <span style="bottom: calc(48 * var(--cm));">48cm</span>
+                <span style="bottom: calc(50 * var(--cm));">50cm</span>
+                <span style="bottom: calc(52 * var(--cm));">52cm</span>
+                <span style="bottom: calc(54 * var(--cm));">54cm</span>
+                <span style="bottom: calc(56 * var(--cm));">56cm</span>
+                <span style="bottom: calc(58 * var(--cm));">58cm</span>
+                <span style="bottom: calc(60 * var(--cm));">60cm</span>
+            </div>
+        <button type="button" class="ruler-toggle layout-toggle" id="layoutToggle" aria-pressed="false" onclick="toggleLayout()">横並び表示</button>
+        <button type="button" class="ruler-toggle swap-toggle" id="swapToggle" onclick="toggleSwap()" disabled>左右入れ替え</button>
+        <button type="button" class="ruler-toggle" id="rulerToggle" aria-pressed="true" onclick="toggleRuler()">目盛り：表示</button>
         <div id="zoom-container">
             <div id="wrapperA" class="hand-wrapper" style="z-index: 1;">
-                <div id="labelA" class="label-tag"></div>
                 <div class="hand-svg-container" id="svgContainerA">
                     <svg width="250" height="250" viewBox="0 0 25.922 25.922">
                         <path id="shapeA" opacity="0.7" d="M3.308,16.35c1.46-0.876,2.288,0.117,3.883,0.861c1.371,0.64,2.899,0.65,3.033-0.153 c0.216-1.297,0.169-1.916,0.169-3.679c0-1.401-0.442-4.576-0.791-6.975c-0.42-2.887-0.566-4.577,0.851-4.71 c1.36-0.128,1.428,0.639,1.945,4.56c0.396,3.006,1.023,5.121,1.336,5.059c0.313-0.062-0.152-2.786-0.266-5.563 C13.265,0.781,13.531,0,14.781,0c1.077,0,1.312,0.703,1.452,5.75c0.073,2.625,0.359,5.358,0.581,5.358 c0.334,0,0.599-2.563,0.548-5.341c-0.097-5.194,0.817-4.802,1.367-4.802c0.542,0,1.489,0.153,1.459,5.106 c-0.019,2.896,0,5.396,0.547,5.396c0.244,0,0.638-2.334,0.638-4.606c0-3.8,0.729-3.8,1.308-3.8c0.577,0,0.881,0.7,0.911,4.499 c0.025,3.028-0.327,7.291-0.327,9.875c0,6.289-2.041,6.355-2.041,8.487h-8.541c-0.251-0.604-0.832-0.958-2.231-2.387 c-1.411-1.441-4.606-4.198-7.125-4.74C1.641,18.433,2.407,16.891,3.308,16.35z"/>
@@ -147,13 +274,18 @@
                 </div>
             </div>
             <div id="wrapperB" class="hand-wrapper" style="z-index: 2;">
-                <div id="labelB" class="label-tag"></div>
                 <div class="hand-svg-container" id="svgContainerB">
                     <svg width="250" height="250" viewBox="0 0 25.922 25.922">
                         <path id="shapeB" opacity="0.7" d="M3.308,16.35c1.46-0.876,2.288,0.117,3.883,0.861c1.371,0.64,2.899,0.65,3.033-0.153 c0.216-1.297,0.169-1.916,0.169-3.679c0-1.401-0.442-4.576-0.791-6.975c-0.42-2.887-0.566-4.577,0.851-4.71 c1.36-0.128,1.428,0.639,1.945,4.56c0.396,3.006,1.023,5.121,1.336,5.059c0.313-0.062-0.152-2.786-0.266-5.563 C13.265,0.781,13.531,0,14.781,0c1.077,0,1.312,0.703,1.452,5.75c0.073,2.625,0.359,5.358,0.581,5.358 c0.334,0,0.599-2.563,0.548-5.341c-0.097-5.194,0.817-4.802,1.367-4.802c0.542,0,1.489,0.153,1.459,5.106 c-0.019,2.896,0,5.396,0.547,5.396c0.244,0,0.638-2.334,0.638-4.606c0-3.8,0.729-3.8,1.308-3.8c0.577,0,0.881,0.7,0.911,4.499 c0.025,3.028-0.327,7.291-0.327,9.875c0,6.289-2.041,6.355-2.041,8.487h-8.541c-0.251-0.604-0.832-0.958-2.231-2.387 c-1.411-1.441-4.606-4.198-7.125-4.74C1.641,18.433,2.407,16.891,3.308,16.35z"/>
                     </svg>
                 </div>
             </div>
+            <div id="leaderVA" class="leader leader-v"></div>
+            <div id="leaderDA" class="leader leader-d"></div>
+            <div id="leaderVB" class="leader leader-v"></div>
+            <div id="leaderDB" class="leader leader-d"></div>
+            <div id="labelA" class="label-tag"></div>
+            <div id="labelB" class="label-tag"></div>
         </div>
     </div>
 
@@ -196,6 +328,35 @@
     function bringToFront(target) {
         document.getElementById('wrapperA').style.zIndex = (target === 'A') ? "10" : "1";
         document.getElementById('wrapperB').style.zIndex = (target === 'B') ? "10" : "1";
+        for (const t of ['A', 'B']) {
+            const btn = document.getElementById('frontBtn' + t);
+            const isFront = (t === target);
+            btn.innerText = isFront ? '手前に表示中' : '手前に表示';
+            btn.disabled = isFront;
+        }
+    }
+
+    let sideBySide = false;
+    let swapped = false;
+    function toggleSwap() {
+        swapped = !swapped;
+        update();
+    }
+    function toggleLayout() {
+        sideBySide = !sideBySide;
+        const btn = document.getElementById('layoutToggle');
+        btn.innerText = sideBySide ? '重ねて表示' : '横並び表示';
+        btn.setAttribute('aria-pressed', sideBySide);
+        update();
+    }
+
+    function toggleRuler() {
+        const ruler = document.getElementById('ruler');
+        const btn = document.getElementById('rulerToggle');
+        const show = ruler.style.display === 'none';
+        ruler.style.display = show ? '' : 'none';
+        btn.innerText = show ? '目盛り：表示' : '目盛り：非表示';
+        btn.setAttribute('aria-pressed', show);
     }
 
     function update() {
@@ -214,13 +375,11 @@
         const scaleA = handA / baseSize;
         const scaleB = handB / baseSize;
 
-        document.getElementById('svgContainerA').style.transform = `scale(${scaleA})`;
-        document.getElementById('svgContainerB').style.transform = `scale(${scaleB})`;
-
-        const labelPosA = (250 * scaleA) + 10;
-        const labelPosB = (250 * scaleB) + 10;
-        document.getElementById('labelA').style.bottom = `${labelPosA}px`;
-        document.getElementById('labelB').style.bottom = `${labelPosB}px`;
+        const flipA = document.getElementById('sideA').value === 'left' ? -1 : 1;
+        const flipB = document.getElementById('sideB').value === 'left' ? -1 : 1;
+        // 手首の中心点（図形中心から約73.9px右）を基準に合わせる
+        document.getElementById('svgContainerA').style.transform = `translateX(${-flipA * 73.9 * scaleA}px) scale(${scaleA * flipA}, ${scaleA})`;
+        document.getElementById('svgContainerB').style.transform = `translateX(${-flipB * 73.9 * scaleB}px) scale(${scaleB * flipB}, ${scaleB})`;
 
         const maxHand = Math.max(handA, handB);
         const zoomThreshold = 22; 
@@ -229,7 +388,89 @@
         if (maxHand > zoomThreshold) {
             zoomScale = zoomThreshold / maxHand;
         }
+        // 横並び：手首中心から左右端までの距離で間隔と縮小率を決める
+        let offsetA = 0, offsetB = 0;
+        if (!sideBySide) {
+            // 手首中心同士は揃えたまま、全体が表示中心に寄る位置に置く
+            const anchor = 73.9 * (flipA * scaleA + flipB * scaleB) / 2;
+            offsetA = anchor;
+            offsetB = anchor;
+            const leftExt = (scale, flip) => (flip > 0 ? 176.4 : 28.7) * scale;
+            const rightExt = (scale, flip) => (flip > 0 ? 28.7 : 176.4) * scale;
+            const reach = Math.max(
+                anchor + leftExt(scaleA, flipA), rightExt(scaleA, flipA) - anchor,
+                anchor + leftExt(scaleB, flipB), rightExt(scaleB, flipB) - anchor, 0.01);
+            const areaWidth = document.querySelector('.display-area').clientWidth;
+            zoomScale = Math.min(zoomScale, (areaWidth / 2 - 8) / reach);
+        }
+        if (sideBySide) {
+            const leftExt = (scale, flip) => (flip > 0 ? 176.4 : 28.7) * scale;
+            const rightExt = (scale, flip) => (flip > 0 ? 28.7 : 176.4) * scale;
+            const L = swapped ? {scale: scaleB, flip: flipB} : {scale: scaleA, flip: flipA};
+            const R = swapped ? {scale: scaleA, flip: flipA} : {scale: scaleB, flip: flipB};
+            const separation = rightExt(L.scale, L.flip) + leftExt(R.scale, R.flip) + 16;
+            const span = leftExt(L.scale, L.flip) + separation + rightExt(R.scale, R.flip);
+            const areaWidth = document.querySelector('.display-area').clientWidth;
+            zoomScale = Math.min(zoomScale, (areaWidth - 16) / span);
+            const shift = (leftExt(L.scale, L.flip) - rightExt(R.scale, R.flip)) / 2;
+            const offsetL = -separation / 2 + shift;
+            const offsetR = separation / 2 + shift;
+            offsetA = swapped ? offsetR : offsetL;
+            offsetB = swapped ? offsetL : offsetR;
+        }
+        document.getElementById('wrapperA').style.left = `calc(50% + ${offsetA}px)`;
+        document.getElementById('wrapperB').style.left = `calc(50% + ${offsetB}px)`;
+        document.getElementById('swapToggle').disabled = !sideBySide;
         document.getElementById('zoom-container').style.transform = `scale(${zoomScale})`;
+        const area = document.querySelector('.display-area');
+        area.style.setProperty('--cm', `${12.5 * zoomScale}px`);
+        area.style.setProperty('--zero', `${40 * zoomScale}px`);
+
+        // ネームラベル：指先の少し上。近すぎて重なる時は上の方を押し上げて両方見えるようにする
+        let labelPosA = 40 + (250 * scaleA) + 34 / zoomScale;
+        let labelPosB = 40 + (250 * scaleB) + 34 / zoomScale;
+        const minGap = 36 / zoomScale;
+        if (!sideBySide) {
+            // 重ねて表示では、両ラベルを大きい方の指先より上に置いて手を隠さない
+            const topPos = 40 + (250 * Math.max(scaleA, scaleB)) + 34 / zoomScale;
+            if (scaleA >= scaleB) { labelPosA = topPos; labelPosB = topPos + minGap; }
+            else { labelPosB = topPos; labelPosA = topPos + minGap; }
+        }
+        if (Math.abs(labelPosA - labelPosB) < minGap) {
+            const push = minGap - Math.abs(labelPosA - labelPosB);
+            if (labelPosA >= labelPosB) labelPosA += push; else labelPosB += push;
+        }
+        document.getElementById('labelA').style.bottom = `${labelPosA}px`;
+        document.getElementById('labelB').style.bottom = `${labelPosB}px`;
+        // ズームで縮小されてもラベルの見た目の大きさは変えない
+        const labelTransform = `translateX(-50%) scale(${1 / zoomScale})`;
+        document.getElementById('labelA').style.transform = labelTransform;
+        document.getElementById('labelB').style.transform = labelTransform;
+
+        // ラベルから指先へ折れ線で指す（斜め＋縦＋先端の点）
+        const labelOffsetA = sideBySide ? offsetA * zoomScale - Math.sign(offsetA || -1) * 40 : -70;
+        const labelOffsetB = sideBySide ? offsetB * zoomScale - Math.sign(offsetB || 1) * 40 : 70;
+        document.getElementById('labelA').style.left = `calc(50% + ${labelOffsetA / zoomScale}px)`;
+        document.getElementById('labelB').style.left = `calc(50% + ${labelOffsetB / zoomScale}px)`;
+        const drawLeader = (t, scale, labelPos, labelOffset, handOffset) => {
+            const fingerPos = 40 + 250 * scale;
+            const bendPos = labelPos - 24 / zoomScale;
+            const v = document.getElementById('leaderV' + t);
+            v.style.left = `calc(50% + ${handOffset}px)`;
+            v.style.bottom = `${fingerPos}px`;
+            v.style.height = `${Math.max(0, bendPos - fingerPos)}px`;
+            v.style.width = `${3 / zoomScale}px`;
+            v.style.setProperty('--dot', `${9 / zoomScale}px`);
+            const dx = handOffset * zoomScale - labelOffset;
+            const d = document.getElementById('leaderD' + t);
+            d.style.left = `calc(50% + ${labelOffset / zoomScale}px)`;
+            d.style.bottom = `${labelPos}px`;
+            d.style.width = `${Math.hypot(dx, 24) / zoomScale}px`;
+            d.style.height = `${3 / zoomScale}px`;
+            d.style.transform = `rotate(${Math.atan2(24, dx) * 180 / Math.PI}deg)`;
+        };
+        drawLeader('A', scaleA, labelPosA, labelOffsetA, offsetA - flipA * 49.4 * scaleA);
+        drawLeader('B', scaleB, labelPosB, labelOffsetB, offsetB - flipB * 49.4 * scaleB);
     }
 
     function shareOnX() {
@@ -242,7 +483,7 @@
         window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
     }
 
-    window.onload = update;
+    window.onload = () => { bringToFront('B'); update(); };
 </script>
 <script>
 (() => {
