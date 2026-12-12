@@ -202,12 +202,12 @@
             <div class="section-header"><strong>A</strong></div>
             <div class="input-row">
                 <div class="input-item"><span class="hint">名前</span><input type="text" id="nameInputA" placeholder="名前A" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="calcFromHeight('A')"><option value="male">男</option><option value="female">女</option></select></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderA" onchange="calcFromHeight('A')"><option value="male">男</option><option value="female" selected>女</option></select></div>
                 <div class="input-item" style="flex: 0.6;"><span class="hint">手</span><select id="sideA" onchange="update()"><option value="right">右手</option><option value="left">左手</option></select></div>
             </div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="171.5" step="0.1" oninput="calcFromHeight('A')"></div>
-                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handA" value="18.5" step="0.1" oninput="calcFromHand('A')"></div>
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightA" value="158.0" step="0.1" oninput="calcFromHeight('A')"></div>
+                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handA" value="16.6" step="0.1" oninput="calcFromHand('A')"></div>
                 <div class="input-item" style="flex: 0.35;"><span class="hint">色</span><input type="color" id="colorA" class="color-picker" value="#ffcc99" oninput="update()"></div>
             </div>
             <button class="btn-front" id="frontBtnA" onclick="bringToFront('A')">手前に表示</button>
@@ -217,12 +217,12 @@
             <div class="section-header"><strong>B</strong></div>
             <div class="input-row">
                 <div class="input-item"><span class="hint">名前</span><input type="text" id="nameInputB" placeholder="名前B" oninput="update()"></div>
-                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="calcFromHeight('B')"><option value="male">男</option><option value="female" selected>女</option></select></div>
+                <div class="input-item" style="flex: 0.6;"><span class="hint">性別</span><select id="genderB" onchange="calcFromHeight('B')"><option value="male" selected>男</option><option value="female">女</option></select></div>
                 <div class="input-item" style="flex: 0.6;"><span class="hint">手</span><select id="sideB" onchange="update()"><option value="right">右手</option><option value="left">左手</option></select></div>
             </div>
             <div class="input-row">
-                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="158.0" step="0.1" oninput="calcFromHeight('B')"></div>
-                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handB" value="16.6" step="0.1" oninput="calcFromHand('B')"></div>
+                <div class="input-item"><span class="hint">身長 (cm)</span><input type="number" id="heightB" value="171.5" step="0.1" oninput="calcFromHeight('B')"></div>
+                <div class="input-item"><span class="hint">手首〜中指先 (cm) ※優先</span><input type="number" id="handB" value="18.5" step="0.1" oninput="calcFromHand('B')"></div>
                 <div class="input-item" style="flex: 0.35;"><span class="hint">色</span><input type="color" id="colorB" class="color-picker" value="#ffad60" oninput="update()"></div>
             </div>
             <button class="btn-front" id="frontBtnB" onclick="bringToFront('B')">手前に表示</button>
@@ -267,14 +267,14 @@
         <button type="button" class="ruler-toggle swap-toggle" id="swapToggle" onclick="toggleSwap()" disabled>左右入れ替え</button>
         <button type="button" class="ruler-toggle" id="rulerToggle" aria-pressed="true" onclick="toggleRuler()">目盛り：表示</button>
         <div id="zoom-container">
-            <div id="wrapperA" class="hand-wrapper" style="z-index: 1;">
+            <div id="wrapperA" class="hand-wrapper" style="z-index: 2;">
                 <div class="hand-svg-container" id="svgContainerA">
                     <svg width="250" height="250" viewBox="0 0 25.922 25.922">
                         <path id="shapeA" opacity="0.7" d="M3.308,16.35c1.46-0.876,2.288,0.117,3.883,0.861c1.371,0.64,2.899,0.65,3.033-0.153 c0.216-1.297,0.169-1.916,0.169-3.679c0-1.401-0.442-4.576-0.791-6.975c-0.42-2.887-0.566-4.577,0.851-4.71 c1.36-0.128,1.428,0.639,1.945,4.56c0.396,3.006,1.023,5.121,1.336,5.059c0.313-0.062-0.152-2.786-0.266-5.563 C13.265,0.781,13.531,0,14.781,0c1.077,0,1.312,0.703,1.452,5.75c0.073,2.625,0.359,5.358,0.581,5.358 c0.334,0,0.599-2.563,0.548-5.341c-0.097-5.194,0.817-4.802,1.367-4.802c0.542,0,1.489,0.153,1.459,5.106 c-0.019,2.896,0,5.396,0.547,5.396c0.244,0,0.638-2.334,0.638-4.606c0-3.8,0.729-3.8,1.308-3.8c0.577,0,0.881,0.7,0.911,4.499 c0.025,3.028-0.327,7.291-0.327,9.875c0,6.289-2.041,6.355-2.041,8.487h-8.541c-0.251-0.604-0.832-0.958-2.231-2.387 c-1.411-1.441-4.606-4.198-7.125-4.74C1.641,18.433,2.407,16.891,3.308,16.35z"/>
                     </svg>
                 </div>
             </div>
-            <div id="wrapperB" class="hand-wrapper" style="z-index: 2;">
+            <div id="wrapperB" class="hand-wrapper" style="z-index: 1;">
                 <div class="hand-svg-container" id="svgContainerB">
                     <svg width="250" height="250" viewBox="0 0 25.922 25.922">
                         <path id="shapeB" opacity="0.7" d="M3.308,16.35c1.46-0.876,2.288,0.117,3.883,0.861c1.371,0.64,2.899,0.65,3.033-0.153 c0.216-1.297,0.169-1.916,0.169-3.679c0-1.401-0.442-4.576-0.791-6.975c-0.42-2.887-0.566-4.577,0.851-4.71 c1.36-0.128,1.428,0.639,1.945,4.56c0.396,3.006,1.023,5.121,1.336,5.059c0.313-0.062-0.152-2.786-0.266-5.563 C13.265,0.781,13.531,0,14.781,0c1.077,0,1.312,0.703,1.452,5.75c0.073,2.625,0.359,5.358,0.581,5.358 c0.334,0,0.599-2.563,0.548-5.341c-0.097-5.194,0.817-4.802,1.367-4.802c0.542,0,1.489,0.153,1.459,5.106 c-0.019,2.896,0,5.396,0.547,5.396c0.244,0,0.638-2.334,0.638-4.606c0-3.8,0.729-3.8,1.308-3.8c0.577,0,0.881,0.7,0.911,4.499 c0.025,3.028-0.327,7.291-0.327,9.875c0,6.289-2.041,6.355-2.041,8.487h-8.541c-0.251-0.604-0.832-0.958-2.231-2.387 c-1.411-1.441-4.606-4.198-7.125-4.74C1.641,18.433,2.407,16.891,3.308,16.35z"/>
@@ -484,12 +484,12 @@
         window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, '_blank');
     }
 
-    window.onload = () => { bringToFront('B'); update(); };
+    window.onload = () => { bringToFront('A'); update(); };
 </script>
 <script>
 (() => {
   const KEY = 'taikakusa-profile-v1';
-  const SWAP_AB = true;
+  const SWAP_AB = false;
   const keys = ['nameA','heightA','colorA','nameB','heightB','colorB'];
   const elFor = key => {
     const base = key.slice(0, -1);
