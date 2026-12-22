@@ -96,7 +96,33 @@
             cursor: pointer;
         }
         .ruler-toggle:hover { background: #fff; }
-        .layout-toggle { left: 10px; right: auto; }
+        .layout-segment {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 30;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #d9c7a8;
+            border-radius: 14px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.9);
+        }
+        .layout-segment button {
+            padding: 4px 8px;
+            border: none;
+            background: transparent;
+            color: #b39b72;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .layout-segment button + button { border-top: 1px solid #e3d3b4; }
+        .layout-segment button[aria-pressed="true"] {
+            background: #8a7550;
+            color: #fff;
+        }
         .swap-toggle { left: 50%; right: auto; transform: translateX(-50%); }
         .ruler-toggle:disabled { background: rgba(238, 238, 238, 0.9); color: #aaa; border-color: #ddd; cursor: default; }
 
@@ -263,7 +289,10 @@
                 <span style="bottom: calc(58 * var(--cm));">58cm</span>
                 <span style="bottom: calc(60 * var(--cm));">60cm</span>
             </div>
-        <button type="button" class="ruler-toggle layout-toggle" id="layoutToggle" aria-pressed="false" onclick="toggleLayout()">横並び表示</button>
+        <div class="layout-segment" role="group" aria-label="表示方法">
+            <button type="button" id="layoutOverlay" aria-pressed="true" onclick="setLayout(false)">重ねて表示</button>
+            <button type="button" id="layoutSideBySide" aria-pressed="false" onclick="setLayout(true)">横並び表示</button>
+        </div>
         <button type="button" class="ruler-toggle swap-toggle" id="swapToggle" onclick="toggleSwap()" disabled>左右入れ替え</button>
         <button type="button" class="ruler-toggle" id="rulerToggle" aria-pressed="true" onclick="toggleRuler()">目盛り：表示</button>
         <div id="zoom-container">
@@ -343,11 +372,10 @@
         swapped = !swapped;
         update();
     }
-    function toggleLayout() {
-        sideBySide = !sideBySide;
-        const btn = document.getElementById('layoutToggle');
-        btn.innerText = sideBySide ? '重ねて表示' : '横並び表示';
-        btn.setAttribute('aria-pressed', sideBySide);
+    function setLayout(nextSideBySide) {
+        sideBySide = nextSideBySide;
+        document.getElementById('layoutOverlay').setAttribute('aria-pressed', !sideBySide);
+        document.getElementById('layoutSideBySide').setAttribute('aria-pressed', sideBySide);
         update();
     }
 
@@ -392,15 +420,16 @@
         // 横並び：手首中心から左右端までの距離で間隔と縮小率を決める
         let offsetA = 0, offsetB = 0;
         if (!sideBySide) {
-            // 手首中心同士は揃えたまま、全体が表示中心に寄る位置に置く
-            const anchor = 73.9 * (flipA * scaleA + flipB * scaleB) / 2;
-            offsetA = anchor;
-            offsetB = anchor;
-            const leftExt = (scale, flip) => (flip > 0 ? 176.4 : 28.7) * scale;
-            const rightExt = (scale, flip) => (flip > 0 ? 28.7 : 176.4) * scale;
-            const reach = Math.max(
-                anchor + leftExt(scaleA, flipA), rightExt(scaleA, flipA) - anchor,
-                anchor + leftExt(scaleB, flipB), rightExt(scaleB, flipB) - anchor, 0.01);
+            // 重ね表示では中指の軸同士を合わせる（右手と左手でも中心がズレない）。
+            // 中指の軸は手首中心の基準点から49.4px分ずれているため、その分を打ち消す。
+            const leftExt = (scale, flip) => (flip > 0 ? 127.0 : 78.1) * scale;
+            const rightExt = (scale, flip) => (flip > 0 ? 78.1 : 127.0) * scale;
+            const leftReach = Math.max(leftExt(scaleA, flipA), leftExt(scaleB, flipB));
+            const rightReach = Math.max(rightExt(scaleA, flipA), rightExt(scaleB, flipB));
+            const anchor = (leftReach - rightReach) / 2;
+            offsetA = anchor + flipA * 49.4 * scaleA;
+            offsetB = anchor + flipB * 49.4 * scaleB;
+            const reach = Math.max((leftReach + rightReach) / 2, 0.01);
             const areaWidth = document.querySelector('.display-area').clientWidth;
             zoomScale = Math.min(zoomScale, (areaWidth / 2 - 8) / reach);
         }
