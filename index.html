@@ -81,12 +81,23 @@
             white-space: nowrap;
         }
 
-        .ruler-toggle {
+        /* 上部ボタン群: 長い言語でも重ならないよう折り返す */
+        .stage-toolbar {
             position: absolute;
             top: 10px;
+            left: 10px;
             right: 10px;
             z-index: 30;
-            padding: 5px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: space-between;
+            align-items: flex-start;
+            pointer-events: none;
+        }
+        .stage-toolbar > * { pointer-events: auto; }
+        .ruler-toggle {
+            padding: 5px 10px;
             border: 1px solid #d9c7a8;
             border-radius: 20px;
             background: rgba(255, 255, 255, 0.9);
@@ -94,14 +105,15 @@
             font-size: 12px;
             font-weight: bold;
             cursor: pointer;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: center;
         }
         .ruler-toggle:hover { background: #fff; }
         .layout-segment {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 30;
             display: flex;
+            max-width: 100%;
             flex-direction: column;
             border: 1px solid #d9c7a8;
             border-radius: 14px;
@@ -116,14 +128,15 @@
             font-size: 11px;
             font-weight: bold;
             cursor: pointer;
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: break-word;
+            text-align: center;
         }
         .layout-segment button + button { border-top: 1px solid #e3d3b4; }
         .layout-segment button[aria-pressed="true"] {
             background: #8a7550;
             color: #fff;
         }
-        .swap-toggle { left: 50%; right: auto; transform: translateX(-50%); }
         .ruler-toggle:disabled { background: rgba(238, 238, 238, 0.9); color: #aaa; border-color: #ddd; cursor: default; }
 
         .label-tag { 
@@ -289,12 +302,14 @@
                 <span style="bottom: calc(58 * var(--cm));">58cm</span>
                 <span style="bottom: calc(60 * var(--cm));">60cm</span>
             </div>
+        <div class="stage-toolbar">
         <div class="layout-segment" role="group" aria-label="表示方法">
             <button type="button" id="layoutOverlay" aria-pressed="true" onclick="setLayout(false)">重ねて表示</button>
             <button type="button" id="layoutSideBySide" aria-pressed="false" onclick="setLayout(true)">横並び表示</button>
         </div>
         <button type="button" class="ruler-toggle swap-toggle" id="swapToggle" onclick="toggleSwap()" disabled>左右入れ替え</button>
         <button type="button" class="ruler-toggle" id="rulerToggle" aria-pressed="true" onclick="toggleRuler()">目盛り：表示</button>
+        </div>
         <div id="zoom-container">
             <div id="wrapperA" class="hand-wrapper" style="z-index: 2;">
                 <div class="hand-svg-container" id="svgContainerA">
