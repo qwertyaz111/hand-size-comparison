@@ -27,6 +27,8 @@
         
         .hand-wrapper { 
             position: absolute; 
+            width: 250px;
+            height: 250px;
             bottom: 40px; /* 手首の位置 */
             left: 50%; 
             transform: translateX(-50%); 
@@ -37,16 +39,21 @@
         }
 
         .hand-svg-container { 
+            flex: none;
+            width: 250px;
+            height: 250px;
             transform-origin: bottom center; 
             transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); 
             will-change: transform; 
         }
 
-        .hand-svg-container svg { display: block; }
+        .hand-svg-container svg { display: block; width: 250px; height: 250px; max-width: none; }
 
         /* 目盛り：手首を0cmとして横線を引く。--cmと--zeroはupdate()でズームに合わせて更新 */
         .display-area { --cm: 12.5px; --zero: 40px; }
         .ruler {
+            box-sizing: border-box;
+            background-origin: border-box;
             position: absolute;
             left: 0;
             right: 0;
