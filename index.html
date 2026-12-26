@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>✋手の大きさ比較ツール</title>
     <meta name="description" content="2人の身長を入力して、身長差・体格差のある手の大きさを比較できます。">
     <style>
+        html, body, button, input, select, a { touch-action: manipulation; }
         body { font-family: 'Helvetica Neue', Arial, sans-serif; text-align: center; background: #fdf6e3; padding: 10px; color: #333; margin: 0; }
         .container { max-width: 700px; margin: 20px auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
         h1 { font-size: 1.5rem; margin-bottom: 10px; color: #444; }
@@ -190,7 +191,7 @@
         .input-row { display: flex; gap: 8px; align-items: flex-end; width: 100%; }
         .input-item { display: flex; flex-direction: column; flex: 1; min-width: 0; }
         .hint { font-size: 10px; color: #999; margin-bottom: 2px; font-weight: bold; }
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; background: white; color: #333; width: 100%; box-sizing: border-box; }
+        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; background: white; color: #333; width: 100%; box-sizing: border-box; }
         .color-picker { width: 100%; height: 38px; border: 2px solid #999; border-radius: 4px; cursor: pointer; padding: 0; background: none; appearance: none; -webkit-appearance: none; }
         .btn-front { align-self: flex-start; padding: 6px 12px; cursor: pointer; border-radius: 20px; border: 1px solid #999; background: #fff; font-size: 12px; font-weight: bold; }
         .btn-front:hover { background: #f0f0f0; }
@@ -575,5 +576,22 @@
 })();
 </script>
 <script src="/simulator/lang-button.js"></script>
+<script>
+// ダブルタップ拡大だけ止める（ピンチ拡大はそのまま）
+(function () {
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', function (e) {
+    const now = Date.now();
+    const t = e.target;
+    const isField = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
+    if (!isField && now - lastTouchEnd <= 350) {
+      e.preventDefault();
+      const btn = t && t.closest ? t.closest('button') : null;
+      if (btn) btn.click();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>
